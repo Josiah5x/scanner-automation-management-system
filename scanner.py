@@ -1,5 +1,6 @@
 import sys
 import os
+from pathlib import Path
 from PyQt5.QtWidgets import (
     QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout,
     QComboBox, QSlider, QSpinBox, QFrame, QListWidget,
@@ -10,9 +11,8 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtGui import QIcon
 from PyQt5.QtCore import QSize,Qt,QStringListModel,QSortFilterProxyModel
 from PyQt5.QtGui import QPixmap
-from win32com.client import Dispatch
+# from win32com.client import Dispatch
 from PIL import Image
-from pathlib import Path
 import pandas as pd
 
 # ================= SEARCHABLE COMBO =================
@@ -95,9 +95,9 @@ class ScannerApp(QWidget):
         self.amount_input.setFixedHeight(35)
         self.amount_input.setFixedWidth(350)
 
-        suppliers = self.load_suppliers_from_excel("suppliers.xlsx")
+        # suppliers = self.load_suppliers_from_excel("suppliers.xlsx")
 
-        self.supplier_combo = SearchableComboBox(suppliers)
+        self.supplier_combo = SearchableComboBox(None)
         
 
         # self.supplier_input.setPlaceholderText("Enter supplier name")
@@ -220,7 +220,7 @@ class ScannerUI(QWidget):
                 left_layout.addLayout(create_dropdown("Color Mode", ["Color", "Color"]))
                 left_layout.addLayout(create_dropdown("Resolution", ["300 DPI", "600 DPI"]))
                 left_layout.addLayout(create_dropdown("Scan Area", ["A4 (210 x 297 mm)"]))
-        list_scanners()
+        # list_scanners()
 
 
         def create_slider(label):
