@@ -1,6 +1,7 @@
 import sys,time
 import cv2
 import numpy as np
+from PIL import Image
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QPushButton, 
                              QVBoxLayout, QHBoxLayout, QMessageBox, QFileDialog,
                              QGraphicsScene, QGraphicsView, QGraphicsPixmapItem, QGraphicsEllipseItem, QLabel)
@@ -231,7 +232,7 @@ class AdvancedDocScannerApp(QMainWindow):
 
     def initUI(self):
         self.setWindowTitle("Asynchronous AI Document Scanner with Overlay Loader")
-        self.setGeometry(100, 100, 1300, 750)
+        self.setGeometry(100, 100, 800, 650)
 
         main_widget = QWidget()
         self.setCentralWidget(main_widget)
@@ -489,20 +490,45 @@ class AdvancedDocScannerApp(QMainWindow):
         if self.scanned_image is None:
             return
 
-        file_name, _ = QFileDialog.getSaveFileName(
+        file_name, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Save Scanned Image",
             "",
-            "PNG Image (*.png);;JPEG Image (*.jpg)"
+            "PDF Document (*.pdf);;PNG Image (*.png);;JPEG Image (*.jpg)"
         )
 
         if file_name:
-            cv2.imwrite(file_name, self.scanned_image)
-            QMessageBox.information(
-                self,
-                "Saved",
-                "Document successfully saved!"
-            )
+            # 1. Force the correct extension if the user forgot to type it
+            ext = selected_filter.split("(*")[-1].split(")")[0]  # Extracts '.png', '.jpg', or '.pdf'
+            if not file_name.lower().endswith(ext):
+                file_name += ext
+
+            try:
+                # 2. Handle PDF creation separately using Pillow
+                if file_name.lower().endswith('.pdf'):
+                    # Convert OpenCV BGR to PIL RGB format
+                    rgb_image = cv2.cvtColor(self.scanned_image, cv2.COLOR_BGR2RGB)
+                    pil_img = Image.fromarray(rgb_image)
+                    
+                    # Save as PDF
+                    pil_img.save(file_name, "PDF", resolution=100.0)
+                
+                # 3. Handle standard image formats using OpenCV
+                else:
+                    cv2.imwrite(file_name, self.scanned_image)
+
+                QMessageBox.information(
+                    self,
+                    "Saved",
+                    "Document successfully saved!"
+                )
+                
+            except Exception as e:
+                QMessageBox.critical(
+                    self,
+                    "Error",
+                    f"Failed to save file: {str(e)}"
+                )
 
     def resizeEvent(self, event):
         self.center_loader()
